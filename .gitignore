@@ -1,0 +1,6 @@
+# 大文件与成品不进仓库
+*.apk
+*.apk.idsig
+*.keystore
+*.jks
+work/

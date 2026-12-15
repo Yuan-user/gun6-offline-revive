@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>离线登录</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d1117;color:#e6edf3;
+    font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;}
+  .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+  .title{font-size:20px;letter-spacing:2px;opacity:.9}
+  .sub{font-size:13px;opacity:.55}
+  button{padding:14px 42px;font-size:16px;border:0;border-radius:26px;
+    background:linear-gradient(135deg,#2ea043,#3fb950);color:#fff;font-weight:600}
+  button:active{transform:scale(.97)}
+  .log{position:fixed;left:10px;bottom:10px;font-size:11px;opacity:.45;white-space:pre}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">离线模式</div>
+  <div class="sub">服务器已下线，直接用本地存档进入游戏</div>
+  <button id="go">进入游戏</button>
+</div>
+<div class="log" id="log">offline login</div>
+<script>
+(function () {
+  var went = false;
+  var status = "guest";
+  function $(id){ return document.getElementById(id); }
+
+  function finish() {
+    if (went) { return; }
+    went = true;
+    var info = {
+      id: "offline-" + (localStorage.getItem("of_open_id") ||
+            (function () { var u = "offline-" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+              localStorage.setItem("of_open_id", u); return u; })()),
+      name: "Player",
+      photo: "",
+      type: "guest"
+    };
+    var cb = window.PLAY68_SDK && PLAY68_SDK.SdkCallback;
+    if (typeof cb === "function") {
+      try { cb("startLogin", JSON.stringify({ code: 0, data: info })); }
+      catch (e) { $("log").textContent = "callback error: " + e.message; }
+    }
+    setTimeout(function () {
+      try { if (window.AndroidJavaBridge && AndroidJavaBridge.finish) { AndroidJavaBridge.finish(); } } catch (e) {}
+    }, 120);
+  }
+
+  $("go").addEventListener("click", finish);
+
+  // 打开就自动登录，减少一步操作；2 秒后如果还没走就再试一次
+  window.addEventListener("load", function () {
+    setTimeout(finish, 350);
+    setTimeout(finish, 2000);
+  });
+})();
+</script>
+</body>
+</html>
